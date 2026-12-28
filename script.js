@@ -15,14 +15,14 @@ const playerNameInput = document.getElementById("playerName");
 const highScoresList = document.getElementById("highScoresList");
 const avatarBtns = document.querySelectorAll(".avatar-btn");
 
-// Avatar Themes, Colors, & Sound Profiles
+// Avatar Themes — FunFlower warm palette (yellow, brown, white)
 const AVATARS = {
   penguin: {
     emoji: "🐧",
     label: "Penguin",
-    skyTop: "#0077b6",
-    skyBottom: "#90e0ef",
-    ground: "#caf0f8",
+    skyTop: "#F9A825",
+    skyBottom: "#FFF59D",
+    ground: "#FFF8E1",
     wave: "sine",
     baseFreq: 587.33,
     melody: [587, 659, 784, 880, 784, 659]
@@ -30,9 +30,9 @@ const AVATARS = {
   bear: {
     emoji: "🐻‍❄️",
     label: "Polar Bear",
-    skyTop: "#0f172a",
-    skyBottom: "#1e3a8a",
-    ground: "#e2e8f0",
+    skyTop: "#5D4037",
+    skyBottom: "#A1887F",
+    ground: "#EFEBE9",
     aurora: true,
     wave: "triangle",
     baseFreq: 330,
@@ -41,9 +41,9 @@ const AVATARS = {
   snowman: {
     emoji: "⛄",
     label: "Snowman",
-    skyTop: "#60a5fa",
-    skyBottom: "#dbeafe",
-    ground: "#ffffff",
+    skyTop: "#FBC02D",
+    skyBottom: "#FFFDE7",
+    ground: "#FFFFFF",
     wave: "sine",
     baseFreq: 659.25,
     melody: [659, 784, 987, 1046, 987, 784]
@@ -51,9 +51,9 @@ const AVATARS = {
   fox: {
     emoji: "🦊",
     label: "Arctic Fox",
-    skyTop: "#7c2d12",
-    skyBottom: "#fdba74",
-    ground: "#ffedd5",
+    skyTop: "#4E342E",
+    skyBottom: "#FDBA74",
+    ground: "#FFEDD5",
     wave: "square",
     baseFreq: 440,
     melody: [440, 523, 659, 880, 659, 523]
@@ -62,6 +62,7 @@ const AVATARS = {
 
 let selectedAvatar = "penguin";
 let player, items, particles, bgSnow, score, combo, lives, gameOver, speed;
+let nextSpeedUp = 100; // score milestone for difficulty ramp
 let muted = false;
 let bgMusicInterval = null;
 let noteIndex = 0;
@@ -187,6 +188,7 @@ function init() {
   combo = 1;
   lives = 3;
   speed = 4;
+  nextSpeedUp = 100;
   gameOver = false;
 
   scoreEl.textContent = score;
@@ -202,11 +204,17 @@ function init() {
   loop();
 }
 
-// Keyboard Controls (PC)
+// Keyboard Controls (PC) — preventDefault stops the page from scrolling
 window.addEventListener("keydown", (e) => {
   if (!player || gameOver) return;
-  if (e.key === "ArrowLeft") player.vx = -6.8;
-  if (e.key === "ArrowRight") player.vx = 6.8;
+  if (e.key === "ArrowLeft") {
+    player.vx = -6.8;
+    e.preventDefault();
+  }
+  if (e.key === "ArrowRight") {
+    player.vx = 6.8;
+    e.preventDefault();
+  }
 });
 
 // Smooth Touch & Drag Controls (Mobile Phone)
@@ -308,33 +316,36 @@ function update() {
         scoreEl.textContent = score;
         comboEl.textContent = "x" + combo;
         playSound("coin");
-        createBurst(item.x + 14, item.y + 14, "#ffb703");
-        if (score % 60 === 0) speed += 0.35;
+        createBurst(item.x + 14, item.y + 14, "#F9A825");
+        if (score >= nextSpeedUp) {
+          speed += 0.35;
+          nextSpeedUp += 100;
+        }
       } else if (item.type === "heart") {
         lives = Math.min(lives + 1, 5);
         livesEl.textContent = lives;
         playSound("powerup");
-        createBurst(item.x + 14, item.y + 14, "#ff4d6d");
+        createBurst(item.x + 14, item.y + 14, "#E53935");
       } else if (item.type === "shield") {
         player.hasShield = true;
         playSound("powerup");
-        createBurst(item.x + 14, item.y + 14, "#0077b6");
+        createBurst(item.x + 14, item.y + 14, "#8D6E63");
       } else if (item.type === "magnet") {
         player.magnetTimer = 360;
         playSound("powerup");
-        createBurst(item.x + 14, item.y + 14, "#e63946");
+        createBurst(item.x + 14, item.y + 14, "#D84315");
       } else if (item.type === "ice") {
         combo = 1;
         comboEl.textContent = "x1";
         if (player.hasShield) {
           player.hasShield = false;
           playSound("powerup");
-          createBurst(player.x + 20, player.y + 20, "#00b4d8");
+          createBurst(player.x + 20, player.y + 20, "#FBC02D");
         } else {
           lives--;
           livesEl.textContent = lives;
           playSound("hit");
-          createBurst(player.x + 20, player.y + 20, "#ffffff");
+          createBurst(player.x + 20, player.y + 20, "#FFFFFF");
           if (lives <= 0) endGame();
         }
       }
@@ -351,149 +362,166 @@ function update() {
     }
   }
 
-for (let i = particles.length - 1; i >= 0; i--) {
-let p = particles[i];
-p.x += p.vx;
-p.y += p.vy;
-p.alpha -= 0.04;
-if (p.alpha <= 0) particles.splice(i, 1);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    let p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.alpha -= 0.04;
+    if (p.alpha <= 0) particles.splice(i, 1);
+  }
 }
-}
+
 function endGame() {
-gameOver = true;
-stopBackgroundMusic();
-restartBtn.style.display = "inline-block";
-if (score > 0) saveBox.style.display = "block";
+  gameOver = true;
+  stopBackgroundMusic();
+  restartBtn.style.display = "inline-block";
+  if (score > 0) saveBox.style.display = "block";
 }
+
 function drawThemeBackground() {
-const theme = AVATARS[selectedAvatar];
-const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-grad.addColorStop(0, theme.skyTop);
-grad.addColorStop(1, theme.skyBottom);
-ctx.fillStyle = grad;
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-// Northern Lights effect for Polar Bear
-if (theme.aurora) {
-ctx.fillStyle = "rgba(52, 211, 153, 0.18)";
-ctx.beginPath();
-ctx.ellipse(200, 120, 180, 45, -0.15, 0, Math.PI * 2);
-ctx.fill();
+  const theme = AVATARS[selectedAvatar];
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, theme.skyTop);
+  grad.addColorStop(1, theme.skyBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Golden glow effect for Polar Bear (was aurora)
+  if (theme.aurora) {
+    ctx.fillStyle = "rgba(255, 213, 79, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(200, 120, 180, 45, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Ground Bank
+  ctx.fillStyle = theme.ground;
+  ctx.fillRect(0, canvas.height - 26, canvas.width, 26);
+  // Background Snowflakes
+  ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+  bgSnow.forEach((s) => {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
 }
-// Ground Snow Bank
-ctx.fillStyle = theme.ground;
-ctx.fillRect(0, canvas.height - 26, canvas.width, 26);
-// Background Snowflakes
-ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-bgSnow.forEach((s) => {
-ctx.beginPath();
-ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-ctx.fill();
-});
-}
+
 function draw() {
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-drawThemeBackground();
-// Draw Avatar
-const cx = player.x + player.size / 2;
-const cy = player.y + player.size / 2;
-ctx.font = "38px Arial";
-ctx.textAlign = "center";
-ctx.textBaseline = "middle";
-ctx.fillText(AVATARS[selectedAvatar].emoji, cx, cy);
-// Shield Ring
-if (player.hasShield) {
-ctx.strokeStyle = "#00b4d8";
-ctx.lineWidth = 3;
-ctx.beginPath();
-ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-ctx.stroke();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawThemeBackground();
+  // Draw Avatar
+  const cx = player.x + player.size / 2;
+  const cy = player.y + player.size / 2;
+  ctx.font = "38px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(AVATARS[selectedAvatar].emoji, cx, cy);
+  // Shield Ring
+  if (player.hasShield) {
+    ctx.strokeStyle = "#8D6E63";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // Magnet Aura
+  if (player.magnetTimer > 0) {
+    ctx.strokeStyle = "#D84315";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 31, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // Draw Items
+  ctx.font = "26px Arial";
+  items.forEach((item) => {
+    const ix = item.x + item.size / 2;
+    const iy = item.y + item.size / 2;
+    if (item.type === "coin") ctx.fillText("🪙", ix, iy);
+    else if (item.type === "heart") ctx.fillText("❤️", ix, iy);
+    else if (item.type === "shield") ctx.fillText("🛡️", ix, iy);
+    else if (item.type === "magnet") ctx.fillText("🧲", ix, iy);
+    else ctx.fillText("❄️", ix, iy);
+  });
+  // Draw Particles
+  particles.forEach((p) => {
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  if (gameOver) {
+    ctx.fillStyle = "rgba(62, 39, 35, 0.75)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#FFF8E1";
+    ctx.font = "bold 32px Arial";
+    ctx.fillText("Game Over!", canvas.width / 2, canvas.height / 2);
+  }
 }
-// Magnet Aura
-if (player.magnetTimer > 0) {
-ctx.strokeStyle = "#ef4444";
-ctx.setLineDash([4, 4]);
-ctx.lineWidth = 2;
-ctx.beginPath();
-ctx.arc(cx, cy, 31, 0, Math.PI * 2);
-ctx.stroke();
-ctx.setLineDash([]);
-}
-// Draw Items
-ctx.font = "26px Arial";
-items.forEach((item) => {
-const ix = item.x + item.size / 2;
-const iy = item.y + item.size / 2;
-if (item.type === "coin") ctx.fillText("🪙", ix, iy);
-else if (item.type === "heart") ctx.fillText("❤️", ix, iy);
-else if (item.type === "shield") ctx.fillText("🛡️", ix, iy);
-else if (item.type === "magnet") ctx.fillText("🧲", ix, iy);
-else ctx.fillText("❄️", ix, iy);
-});
-// Draw Particles
-particles.forEach((p) => {
-ctx.globalAlpha = p.alpha;
-ctx.fillStyle = p.color;
-ctx.beginPath();
-ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-ctx.fill();
-});
-ctx.globalAlpha = 1;
-if (gameOver) {
-ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-ctx.fillStyle = "#ffffff";
-ctx.font = "bold 32px Arial";
-ctx.fillText("Game Over!", canvas.width / 2, canvas.height / 2);
-}
-}
+
 function loop() {
-if (!gameOver) {
-update();
-draw();
-requestAnimationFrame(loop);
+  if (!gameOver) {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
 }
-}
+
 // Save Score to Firebase
 saveBtn.addEventListener("click", async () => {
-const name = playerNameInput.value.trim() || AVATARS[selectedAvatar].label;
-saveBtn.disabled = true;
-saveBtn.textContent = "Saving...";
-await fetch(DB_URL, {
-method: "POST",
-body: JSON.stringify({
-name: name,
-avatar: AVATARS[selectedAvatar].emoji,
-score: score
-})
+  const name = playerNameInput.value.trim() || AVATARS[selectedAvatar].label;
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Saving...";
+  try {
+    const res = await fetch(DB_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        name: name,
+        avatar: AVATARS[selectedAvatar].emoji,
+        score: score
+      })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    saveBtn.textContent = "Saved!";
+    loadLeaderboard();
+  } catch (err) {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save Failed — Retry";
+    console.error("Save score failed:", err);
+  }
 });
-saveBtn.textContent = "Saved!";
-loadLeaderboard();
-});
+
 // Load Leaderboard
 async function loadLeaderboard() {
-try {
-const res = await fetch(DB_URL);
-const data = await res.json();
-if (!data) {
-highScoresList.innerHTML = "No scores yet!";
-return;
+  try {
+    const res = await fetch(DB_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data) {
+      highScoresList.innerHTML = "<li>No scores yet — be the first!</li>";
+      return;
+    }
+    const sorted = Object.values(data)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5);
+    highScoresList.innerHTML = sorted
+      .map((entry, idx) => `<li>#${idx + 1} ${entry.avatar || "🐧"} <b>${entry.name}</b>: ${entry.score} pts</li>`)
+      .join("");
+  } catch (err) {
+    console.error("Leaderboard failed:", err);
+    highScoresList.innerHTML = "<li>⚠️ Could not load scores.<br><small>Check Firebase database rules.</small></li>";
+  }
 }
-const sorted = Object.values(data)
-.sort((a, b) => b.score - a.score)
-.slice(0, 5);
-highScoresList.innerHTML = sorted
-.map((entry, idx) => <li>#${idx + 1} ${entry.avatar || "🐧"} <b>${entry.name}</b>: ${entry.score} pts</li>)
-.join("");
-} catch (err) {
-highScoresList.innerHTML = "Could not load scores";
-}
-}
+
 startBtn.addEventListener("click", init);
 restartBtn.addEventListener("click", () => {
-startOverlay.style.display = "flex";
-restartBtn.style.display = "none";
-saveBox.style.display = "none";
+  startOverlay.style.display = "flex";
+  restartBtn.style.display = "none";
+  saveBox.style.display = "none";
 });
+
 initSnow();
 drawThemeBackground();
 loadLeaderboard();
