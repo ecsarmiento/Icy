@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ice & Coins</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-box">
+    <h1>Ice & Coins ❄️🪙</h1>
+    <div class="hud">
+      <span>Score: <b id="score">0</b></span>
+      <span>Lives: <b id="lives">3</b></span>
+    </div>
+    <canvas id="gameCanvas" width="400" height="500"></canvas>
+    <p class="controls">Catch <b>Coins (+10)</b> | Dodge <b>Ice (-1 Life)</b></p>
+
+    <div id="saveBox" class="save-box">
+      <input type="text" id="playerName" placeholder="Enter your name" maxlength="12">
+      <button id="saveBtn">Save Score Online</button>
+    </div>
+
+    <button id="restartBtn">Play Again</button>
+
+    <div class="leaderboard">
+      <h3>🏆 Top Online Scores</h3>
+      <ul id="highScoresList"><li>Loading...</li></ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
