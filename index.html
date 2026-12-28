@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Ice Slide ❄️</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="main-layout">
     
-<!-- CENTER PANEL: Game -->
+    <!-- CENTER PANEL FIRST IN HTML SO PHONES SEE GAME AT TOP -->
     <main class="game-box">
       <h1>Ice Slide ❄️</h1>
 
@@ -17,44 +17,43 @@
         <span>Score: <b id="score">0</b></span>
         <span>Combo: <b id="combo">x1</b></span>
         <span>Lives: <b id="lives">3</b></span>
-        <button id="muteBtn" class="small-btn">🔊</button>
+        <button id="muteBtn" class="small-btn" title="Toggle Sound & Music">🔊</button>
       </div>
 
       <div class="canvas-wrapper">
         <canvas id="gameCanvas" width="400" height="500"></canvas>
-    
-    <!-- LEFT PANEL: Leaderboard -->
-    <aside class="side-panel left-panel">
-      <div class="card leaderboard">
-        <h3>🏆 Top Online Scores</h3>
-        <ul id="highScoresList"><li>Loading...</li></ul>
-      </div>
-    </aside>
 
         <!-- Start & Avatar Selection Overlay -->
         <div id="startOverlay" class="overlay">
           <h2>Choose Your Avatar</h2>
+          <p class="sub-hint">Each avatar changes the world & sounds!</p>
           <div class="avatar-grid">
             <button class="avatar-btn selected" data-avatar="penguin">
               <span class="emoji">🐧</span>
               <span>Penguin</span>
+              <small>Ocean Ice</small>
             </button>
             <button class="avatar-btn" data-avatar="bear">
               <span class="emoji">🐻‍❄️</span>
               <span>Polar Bear</span>
+              <small>Aurora Night</small>
             </button>
             <button class="avatar-btn" data-avatar="snowman">
               <span class="emoji">⛄</span>
               <span>Snowman</span>
+              <small>Frosty Sky</small>
             </button>
             <button class="avatar-btn" data-avatar="fox">
               <span class="emoji">🦊</span>
               <span>Arctic Fox</span>
+              <small>Sunset Snow</small>
             </button>
           </div>
           <button id="startBtn" class="primary-btn">▶ Start Game</button>
         </div>
       </div>
+
+      <p class="mobile-tip">📱 Phone: Drag finger left/right | 💻 PC: Arrow keys</p>
 
       <div id="saveBox" class="save-box">
         <input type="text" id="playerName" placeholder="Enter your name" maxlength="12">
@@ -64,16 +63,25 @@
       <button id="restartBtn" class="primary-btn">Play Again</button>
     </main>
 
-    <!-- RIGHT PANEL: Rules & Credits -->
+    <!-- LEFT PANEL ON DESKTOP: Leaderboard -->
+    <aside class="side-panel left-panel">
+      <div class="card leaderboard">
+        <h3>🏆 Top Online Scores</h3>
+        <ul id="highScoresList"><li>Loading...</li></ul>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL ON DESKTOP: Rules & Credits -->
     <aside class="side-panel right-panel">
       <div class="card rules-card">
         <h3>📖 How to Play</h3>
         <ul class="rules-list">
-          <li>⬅️➡️ <b>Move:</b> Use Left/Right arrow keys or tap sides on mobile.</li>
-          <li>🪙 <b>Coins (+10):</b> Catch in a row to build up to a <b>x5 Combo</b>!</li>
+          <li>⬅️➡️ <b>Move:</b> Arrow keys on PC or drag finger on phone.</li>
+          <li>🪙 <b>Coins (+10):</b> Catch in a row for up to <b>x5 Combo</b>!</li>
+          <li>❤️ <b>Heart:</b> Restores <b>+1 Life</b> (max 5).</li>
           <li>🛡️ <b>Shield:</b> Blocks one falling ice hit.</li>
-          <li>🧲 <b>Magnet:</b> Pulls nearby coins to you for 6 seconds.</li>
-          <li>❄️ <b>Falling Ice:</b> Costs <b>-1 Life</b> and resets your combo.</li>
+          <li>🧲 <b>Magnet:</b> Pulls nearby coins for 6 seconds.</li>
+          <li>❄️ <b>Falling Ice:</b> Costs <b>-1 Life</b> and resets combo.</li>
         </ul>
       </div>
 
