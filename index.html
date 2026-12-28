@@ -3,25 +3,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ice & Coins</title>
+  <title>Penguin Slide & Friends ❄️</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="game-box">
-    <h1>Ice & Coins ❄️🪙</h1>
+    <h1>Ice Slide ❄️</h1>
+
     <div class="hud">
       <span>Score: <b id="score">0</b></span>
+      <span>Combo: <b id="combo">x1</b></span>
       <span>Lives: <b id="lives">3</b></span>
+      <button id="muteBtn" class="small-btn">🔊</button>
     </div>
-    <canvas id="gameCanvas" width="400" height="500"></canvas>
-    <p class="controls">Catch <b>Coins (+10)</b> | Dodge <b>Ice (-1 Life)</b></p>
+
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas" width="400" height="500"></canvas>
+
+      <!-- Start & Avatar Selection Overlay -->
+      <div id="startOverlay" class="overlay">
+        <h2>Choose Your Avatar</h2>
+        <div class="avatar-grid">
+          <button class="avatar-btn selected" data-avatar="penguin">
+            <span class="emoji">🐧</span>
+            <span>Penguin</span>
+          </button>
+          <button class="avatar-btn" data-avatar="bear">
+            <span class="emoji">🐻‍❄️</span>
+            <span>Polar Bear</span>
+          </button>
+          <button class="avatar-btn" data-avatar="snowman">
+            <span class="emoji">⛄</span>
+            <span>Snowman</span>
+          </button>
+          <button class="avatar-btn" data-avatar="fox">
+            <span class="emoji">🦊</span>
+            <span>Arctic Fox</span>
+          </button>
+        </div>
+        <button id="startBtn" class="primary-btn">▶ Start Game</button>
+      </div>
+    </div>
+
+    <p class="controls">🪙 <b>Coin (+10)</b> | 🛡️ <b>Shield</b> | 🧲 <b>Magnet</b> | ❄️ <b>Ice (-1 Life)</b></p>
 
     <div id="saveBox" class="save-box">
       <input type="text" id="playerName" placeholder="Enter your name" maxlength="12">
       <button id="saveBtn">Save Score Online</button>
     </div>
 
-    <button id="restartBtn">Play Again</button>
+    <button id="restartBtn" class="primary-btn">Play Again</button>
 
     <div class="leaderboard">
       <h3>🏆 Top Online Scores</h3>
