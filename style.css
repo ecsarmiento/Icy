@@ -5,17 +5,48 @@ body {
   font-family: Arial, sans-serif;
   display: flex;
   justify-content: center;
-  padding: 15px;
+  padding: 20px;
+}
+
+.main-layout {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 1100px;
+  width: 100%;
+}
+
+.side-panel {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 52px;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: left;
+}
+
+.card h3 {
+  margin: 0 0 12px;
+  text-align: center;
+  color: #90e0ef;
 }
 
 .game-box {
   text-align: center;
-  max-width: 420px;
-  width: 100%;
+  width: 408px;
+  flex-shrink: 0;
 }
 
 h1 {
-  margin: 5px 0 10px;
+  margin: 0 0 12px;
 }
 
 .hud {
@@ -24,15 +55,15 @@ h1 {
   align-items: center;
   font-size: 16px;
   background: rgba(255, 255, 255, 0.1);
-  padding: 8px 12px;
+  padding: 8px 14px;
   border-radius: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .canvas-wrapper {
   position: relative;
-  width: 400px;
-  height: 500px;
+  width: 408px;
+  height: 508px;
   margin: 0 auto;
 }
 
@@ -94,14 +125,9 @@ canvas {
   margin-bottom: 4px;
 }
 
-.controls {
-  font-size: 14px;
-  margin: 10px 0;
-}
-
 .save-box {
   display: none;
-  margin: 10px 0;
+  margin: 12px 0;
 }
 
 input {
@@ -130,6 +156,7 @@ button:hover {
 .primary-btn {
   font-size: 17px;
   padding: 11px 24px;
+  margin-top: 10px;
 }
 
 .small-btn {
@@ -142,24 +169,49 @@ button:hover {
   display: none;
 }
 
-.leaderboard {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  padding: 10px;
-  margin-top: 15px;
-}
-
-.leaderboard h3 {
-  margin: 0 0 8px;
-}
-
 ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-li {
-  padding: 5px 0;
+#highScoresList li {
+  padding: 7px 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+}
+
+.rules-list li {
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.credits-card p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.credits-card a {
+  color: #00b4d8;
+  text-decoration: none;
+}
+
+.credits-card a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive: Stack vertically on smaller screens/phones */
+@media (max-width: 980px) {
+  .main-layout {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .side-panel {
+    width: 100%;
+    max-width: 408px;
+    margin-top: 0;
+  }
 }
