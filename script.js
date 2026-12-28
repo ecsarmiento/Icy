@@ -1,4 +1,5 @@
 const DB_URL = "https://icy-game-default-rtdb.asia-southeast1.firebasedatabase.app/scores.json";
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const scoreEl = document.getElementById("score");
@@ -504,7 +505,7 @@ async function loadLeaderboard() {
     }
     const sorted = Object.values(data)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 5);
+      .slice(0, 10);
     highScoresList.innerHTML = sorted
       .map((entry, idx) => `<li>#${idx + 1} ${entry.avatar || "🐧"} <b>${entry.name}</b>: ${entry.score} pts</li>`)
       .join("");
