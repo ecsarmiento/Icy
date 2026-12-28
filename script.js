@@ -352,8 +352,8 @@ async function loadLeaderboard() {
   }
 }
 
-startBtn.addEventListener("click", init);
-restartBtn.addEventListener("click", () => {
+  startBtn.addEventListener("click", init);
+  restartBtn.addEventListener("click", () => {
   startOverlay.style.display = "flex";
   restartBtn.style.display = "none";
   saveBox.style.display = "none";
