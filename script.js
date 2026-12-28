@@ -1,6 +1,5 @@
 // PASTE YOUR FIREBASE DATABASE URL BELOW (keep /scores.json at the end)
 const DB_URL = "https://icy-game-default-rtdb.asia-southeast1.firebasedatabase.app/scores.json";
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const scoreEl = document.getElementById("score");
