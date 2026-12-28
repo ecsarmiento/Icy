@@ -3,61 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Penguin Slide & Friends ❄️</title>
+  <title>Ice Slide ❄️</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="game-box">
-    <h1>Ice Slide ❄️</h1>
-
-    <div class="hud">
-      <span>Score: <b id="score">0</b></span>
-      <span>Combo: <b id="combo">x1</b></span>
-      <span>Lives: <b id="lives">3</b></span>
-      <button id="muteBtn" class="small-btn">🔊</button>
-    </div>
-
-    <div class="canvas-wrapper">
-      <canvas id="gameCanvas" width="400" height="500"></canvas>
-
-      <!-- Start & Avatar Selection Overlay -->
-      <div id="startOverlay" class="overlay">
-        <h2>Choose Your Avatar</h2>
-        <div class="avatar-grid">
-          <button class="avatar-btn selected" data-avatar="penguin">
-            <span class="emoji">🐧</span>
-            <span>Penguin</span>
-          </button>
-          <button class="avatar-btn" data-avatar="bear">
-            <span class="emoji">🐻‍❄️</span>
-            <span>Polar Bear</span>
-          </button>
-          <button class="avatar-btn" data-avatar="snowman">
-            <span class="emoji">⛄</span>
-            <span>Snowman</span>
-          </button>
-          <button class="avatar-btn" data-avatar="fox">
-            <span class="emoji">🦊</span>
-            <span>Arctic Fox</span>
-          </button>
-        </div>
-        <button id="startBtn" class="primary-btn">▶ Start Game</button>
+  <div class="main-layout">
+    
+    <!-- LEFT PANEL: Leaderboard -->
+    <aside class="side-panel left-panel">
+      <div class="card leaderboard">
+        <h3>🏆 Top Online Scores</h3>
+        <ul id="highScoresList"><li>Loading...</li></ul>
       </div>
-    </div>
+    </aside>
 
-    <p class="controls">🪙 <b>Coin (+10)</b> | 🛡️ <b>Shield</b> | 🧲 <b>Magnet</b> | ❄️ <b>Ice (-1 Life)</b></p>
+    <!-- CENTER PANEL: Game -->
+    <main class="game-box">
+      <h1>Ice Slide ❄️</h1>
 
-    <div id="saveBox" class="save-box">
-      <input type="text" id="playerName" placeholder="Enter your name" maxlength="12">
-      <button id="saveBtn">Save Score Online</button>
-    </div>
+      <div class="hud">
+        <span>Score: <b id="score">0</b></span>
+        <span>Combo: <b id="combo">x1</b></span>
+        <span>Lives: <b id="lives">3</b></span>
+        <button id="muteBtn" class="small-btn">🔊</button>
+      </div>
 
-    <button id="restartBtn" class="primary-btn">Play Again</button>
+      <div class="canvas-wrapper">
+        <canvas id="gameCanvas" width="400" height="500"></canvas>
 
-    <div class="leaderboard">
-      <h3>🏆 Top Online Scores</h3>
-      <ul id="highScoresList"><li>Loading...</li></ul>
-    </div>
+        <!-- Start & Avatar Selection Overlay -->
+        <div id="startOverlay" class="overlay">
+          <h2>Choose Your Avatar</h2>
+          <div class="avatar-grid">
+            <button class="avatar-btn selected" data-avatar="penguin">
+              <span class="emoji">🐧</span>
+              <span>Penguin</span>
+            </button>
+            <button class="avatar-btn" data-avatar="bear">
+              <span class="emoji">🐻‍❄️</span>
+              <span>Polar Bear</span>
+            </button>
+            <button class="avatar-btn" data-avatar="snowman">
+              <span class="emoji">⛄</span>
+              <span>Snowman</span>
+            </button>
+            <button class="avatar-btn" data-avatar="fox">
+              <span class="emoji">🦊</span>
+              <span>Arctic Fox</span>
+            </button>
+          </div>
+          <button id="startBtn" class="primary-btn">▶ Start Game</button>
+        </div>
+      </div>
+
+      <div id="saveBox" class="save-box">
+        <input type="text" id="playerName" placeholder="Enter your name" maxlength="12">
+        <button id="saveBtn">Save Score Online</button>
+      </div>
+
+      <button id="restartBtn" class="primary-btn">Play Again</button>
+    </main>
+
+    <!-- RIGHT PANEL: Rules & Credits -->
+    <aside class="side-panel right-panel">
+      <div class="card rules-card">
+        <h3>📖 How to Play</h3>
+        <ul class="rules-list">
+          <li>⬅️➡️ <b>Move:</b> Use Left/Right arrow keys or tap sides on mobile.</li>
+          <li>🪙 <b>Coins (+10):</b> Catch in a row to build up to a <b>x5 Combo</b>!</li>
+          <li>🛡️ <b>Shield:</b> Blocks one falling ice hit.</li>
+          <li>🧲 <b>Magnet:</b> Pulls nearby coins to you for 6 seconds.</li>
+          <li>❄️ <b>Falling Ice:</b> Costs <b>-1 Life</b> and resets your combo.</li>
+        </ul>
+      </div>
+
+      <div class="card credits-card">
+        <h3>ℹ️ About</h3>
+        <p><b>Created by:</b> Ederlyn Sarmiento</p>
+        <p><b>Website:</b> <a href="https://edscodehub.com" target="_blank">edscodehub.com</a></p>
+        <p><b>Last Updated:</b> December 28, 2026</p>
+      </div>
+    </aside>
+
   </div>
   <script src="script.js"></script>
 </body>
