@@ -505,7 +505,7 @@ async function loadLeaderboard() {
     }
     const sorted = Object.values(data)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 10);
+      .slice(0, 15);
     highScoresList.innerHTML = sorted
       .map((entry, idx) => `<li>#${idx + 1} ${entry.avatar || "🐧"} <b>${entry.name}</b>: ${entry.score} pts</li>`)
       .join("");
