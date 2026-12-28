@@ -5,27 +5,98 @@ body {
   font-family: Arial, sans-serif;
   display: flex;
   justify-content: center;
-  padding: 20px;
+  padding: 15px;
 }
 
 .game-box {
   text-align: center;
   max-width: 420px;
+  width: 100%;
+}
+
+h1 {
+  margin: 5px 0 10px;
 }
 
 .hud {
   display: flex;
-  justify-content: space-around;
-  font-size: 18px;
-  margin-bottom: 5px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.canvas-wrapper {
+  position: relative;
+  width: 400px;
+  height: 500px;
+  margin: 0 auto;
 }
 
 canvas {
-  background: linear-gradient(#a2d2ff, #e0fbfc);
+  background: linear-gradient(#90e0ef, #caf0f8);
   border: 4px solid #ffffff;
   border-radius: 10px;
   display: block;
-  margin: 10px auto;
+}
+
+.overlay {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 400px;
+  height: 500px;
+  background: rgba(11, 25, 44, 0.88);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  box-sizing: border-box;
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 15px 0 20px;
+  width: 85%;
+}
+
+.avatar-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 10px;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: 0.2s;
+}
+
+.avatar-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.avatar-btn.selected {
+  border-color: #00b4d8;
+  background: rgba(0, 180, 216, 0.25);
+}
+
+.avatar-btn .emoji {
+  font-size: 32px;
+  margin-bottom: 4px;
+}
+
+.controls {
+  font-size: 14px;
+  margin: 10px 0;
 }
 
 .save-box {
@@ -34,13 +105,14 @@ canvas {
 }
 
 input {
-  padding: 8px;
+  padding: 9px;
   border-radius: 5px;
   border: none;
+  font-size: 14px;
 }
 
 button {
-  padding: 8px 15px;
+  padding: 9px 16px;
   font-size: 15px;
   font-weight: bold;
   background-color: #00b4d8;
@@ -48,11 +120,22 @@ button {
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  margin: 5px;
+  margin: 4px;
 }
 
 button:hover {
   background-color: #0077b6;
+}
+
+.primary-btn {
+  font-size: 17px;
+  padding: 11px 24px;
+}
+
+.small-btn {
+  padding: 4px 10px;
+  font-size: 14px;
+  margin: 0;
 }
 
 #restartBtn {
@@ -66,6 +149,10 @@ button:hover {
   margin-top: 15px;
 }
 
+.leaderboard h3 {
+  margin: 0 0 8px;
+}
+
 ul {
   list-style: none;
   padding: 0;
@@ -73,6 +160,6 @@ ul {
 }
 
 li {
-  padding: 4px 0;
+  padding: 5px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
