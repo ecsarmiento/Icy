@@ -1,5 +1,5 @@
-// PASTE YOUR FIREBASE DATABASE URL BELOW (keep /scores.json at the end)
 const DB_URL = "https://icy-game-default-rtdb.asia-southeast1.firebasedatabase.app/scores.json";
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const scoreEl = document.getElementById("score");
@@ -15,15 +15,66 @@ const playerNameInput = document.getElementById("playerName");
 const highScoresList = document.getElementById("highScoresList");
 const avatarBtns = document.querySelectorAll(".avatar-btn");
 
+// Avatar Themes, Colors, & Sound Profiles
 const AVATARS = {
-  penguin: { emoji: "🐧", label: "Penguin" },
-  bear: { emoji: "🐻‍❄️", label: "Polar Bear" },
-  snowman: { emoji: "⛄", label: "Snowman" },
-  fox: { emoji: "🦊", label: "Arctic Fox" }
+  penguin: {
+    emoji: "🐧",
+    label: "Penguin",
+    skyTop: "#0077b6",
+    skyBottom: "#90e0ef",
+    ground: "#caf0f8",
+    wave: "sine",
+    baseFreq: 587.33,
+    melody: [587, 659, 784, 880, 784, 659]
+  },
+  bear: {
+    emoji: "🐻‍❄️",
+    label: "Polar Bear",
+    skyTop: "#0f172a",
+    skyBottom: "#1e3a8a",
+    ground: "#e2e8f0",
+    aurora: true,
+    wave: "triangle",
+    baseFreq: 330,
+    melody: [330, 392, 494, 587, 494, 392]
+  },
+  snowman: {
+    emoji: "⛄",
+    label: "Snowman",
+    skyTop: "#60a5fa",
+    skyBottom: "#dbeafe",
+    ground: "#ffffff",
+    wave: "sine",
+    baseFreq: 659.25,
+    melody: [659, 784, 987, 1046, 987, 784]
+  },
+  fox: {
+    emoji: "🦊",
+    label: "Arctic Fox",
+    skyTop: "#7c2d12",
+    skyBottom: "#fdba74",
+    ground: "#ffedd5",
+    wave: "square",
+    baseFreq: 440,
+    melody: [440, 523, 659, 880, 659, 523]
+  }
 };
 
 let selectedAvatar = "penguin";
-let player, items, particles, score, combo, lives, gameOver, speed, muted = false;
+let player, items, particles, bgSnow, score, combo, lives, gameOver, speed;
+let muted = false;
+let bgMusicInterval = null;
+let noteIndex = 0;
+
+// Create ambient falling snow for background
+function initSnow() {
+  bgSnow = Array.from({ length: 35 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2.5 + 1,
+    vy: Math.random() * 1.2 + 0.5
+  }));
+}
 
 // Avatar Selection Logic
 avatarBtns.forEach((btn) => {
@@ -31,45 +82,88 @@ avatarBtns.forEach((btn) => {
     avatarBtns.forEach((b) => b.classList.remove("selected"));
     btn.classList.add("selected");
     selectedAvatar = btn.dataset.avatar;
+    playSound("select");
+    drawThemeBackground();
   });
 });
 
-// Sound Generator
+// Sound & Music Generator
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
 function playSound(type) {
   if (muted) return;
   if (audioCtx.state === "suspended") audioCtx.resume();
 
+  const theme = AVATARS[selectedAvatar];
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.connect(gain);
   gain.connect(audioCtx.destination);
   const now = audioCtx.currentTime;
 
-  if (type === "coin") {
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(587.33 + combo * 40, now);
-    osc.frequency.setValueAtTime(880 + combo * 40, now + 0.08);
-    gain.gain.setValueAtTime(0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+  if (type === "select") {
+    osc.type = theme.wave;
+    osc.frequency.setValueAtTime(theme.baseFreq, now);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
     osc.start(now);
-    osc.stop(now + 0.25);
+    osc.stop(now + 0.15);
+  } else if (type === "coin") {
+    osc.type = theme.wave;
+    osc.frequency.setValueAtTime(theme.baseFreq + combo * 45, now);
+    osc.frequency.setValueAtTime(theme.baseFreq * 1.5 + combo * 45, now + 0.07);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+    osc.start(now);
+    osc.stop(now + 0.22);
   } else if (type === "powerup") {
     osc.type = "triangle";
-    osc.frequency.setValueAtTime(320, now);
-    osc.frequency.linearRampToValueAtTime(680, now + 0.3);
+    osc.frequency.setValueAtTime(350, now);
+    osc.frequency.linearRampToValueAtTime(750, now + 0.28);
     gain.gain.setValueAtTime(0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
     osc.start(now);
-    osc.stop(now + 0.3);
+    osc.stop(now + 0.28);
   } else if (type === "hit") {
     osc.type = "sawtooth";
     osc.frequency.setValueAtTime(160, now);
     osc.frequency.linearRampToValueAtTime(45, now + 0.35);
-    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.setValueAtTime(0.25, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
     osc.start(now);
     osc.stop(now + 0.35);
+  }
+}
+
+function startBackgroundMusic() {
+  stopBackgroundMusic();
+  noteIndex = 0;
+  bgMusicInterval = setInterval(() => {
+    if (muted || gameOver) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const theme = AVATARS[selectedAvatar];
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+    osc.type = theme.wave;
+    osc.frequency.setValueAtTime(theme.melody[noteIndex % theme.melody.length], now);
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+    osc.start(now);
+    osc.stop(now + 0.35);
+    noteIndex++;
+  }, 420);
+}
+
+function stopBackgroundMusic() {
+  if (bgMusicInterval) {
+    clearInterval(bgMusicInterval);
+    bgMusicInterval = null;
   }
 }
 
@@ -81,7 +175,7 @@ muteBtn.addEventListener("click", () => {
 function init() {
   player = {
     x: 180,
-    y: 430,
+    y: 425,
     size: 42,
     vx: 0,
     hasShield: false,
@@ -104,19 +198,36 @@ function init() {
   saveBtn.disabled = false;
   saveBtn.textContent = "Save Score Online";
 
+  startBackgroundMusic();
   loop();
 }
 
-// Controls
+// Keyboard Controls (PC)
 window.addEventListener("keydown", (e) => {
+  if (!player || gameOver) return;
   if (e.key === "ArrowLeft") player.vx = -6.8;
   if (e.key === "ArrowRight") player.vx = 6.8;
 });
 
+// Smooth Touch & Drag Controls (Mobile Phone)
+function movePlayerToTouch(clientX) {
+  if (!player || gameOver) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const targetX = (clientX - rect.left) * scaleX - player.size / 2;
+  player.x = Math.max(0, Math.min(canvas.width - player.size, targetX));
+  player.vx = 0;
+}
+
 canvas.addEventListener("touchstart", (e) => {
-  const touchX = e.touches[0].clientX - canvas.getBoundingClientRect().left;
-  player.vx = touchX < canvas.width / 2 ? -6.8 : 6.8;
-});
+  e.preventDefault();
+  movePlayerToTouch(e.touches[0].clientX);
+}, { passive: false });
+
+canvas.addEventListener("touchmove", (e) => {
+  e.preventDefault();
+  movePlayerToTouch(e.touches[0].clientX);
+}, { passive: false });
 
 function createBurst(x, y, color) {
   for (let i = 0; i < 8; i++) {
@@ -136,8 +247,9 @@ function spawnItems() {
     const roll = Math.random();
     let type = "ice";
     if (roll < 0.35) type = "coin";
-    else if (roll < 0.42 && !player.hasShield) type = "shield";
-    else if (roll < 0.48 && player.magnetTimer <= 0) type = "magnet";
+    else if (roll < 0.41 && !player.hasShield) type = "shield";
+    else if (roll < 0.47 && player.magnetTimer <= 0) type = "magnet";
+    else if (roll < 0.51 && lives < 5) type = "heart";
 
     items.push({
       x: Math.random() * (canvas.width - 30),
@@ -157,6 +269,15 @@ function update() {
 
   if (player.magnetTimer > 0) player.magnetTimer--;
 
+  // Update background snow
+  bgSnow.forEach((s) => {
+    s.y += s.vy;
+    if (s.y > canvas.height) {
+      s.y = 0;
+      s.x = Math.random() * canvas.width;
+    }
+  });
+
   spawnItems();
 
   for (let i = items.length - 1; i >= 0; i--) {
@@ -168,9 +289,9 @@ function update() {
       const dx = (player.x + player.size / 2) - (item.x + item.size / 2);
       const dy = (player.y + player.size / 2) - (item.y + item.size / 2);
       const dist = Math.hypot(dx, dy);
-      if (dist < 180) {
-        item.x += (dx / dist) * 5;
-        item.y += (dy / dist) * 5;
+      if (dist < 190) {
+        item.x += (dx / dist) * 5.5;
+        item.y += (dy / dist) * 5.5;
       }
     }
 
@@ -188,13 +309,18 @@ function update() {
         comboEl.textContent = "x" + combo;
         playSound("coin");
         createBurst(item.x + 14, item.y + 14, "#ffb703");
-        if (score % 60 === 0) speed += 0.4;
+        if (score % 60 === 0) speed += 0.35;
+      } else if (item.type === "heart") {
+        lives = Math.min(lives + 1, 5);
+        livesEl.textContent = lives;
+        playSound("powerup");
+        createBurst(item.x + 14, item.y + 14, "#ff4d6d");
       } else if (item.type === "shield") {
         player.hasShield = true;
         playSound("powerup");
         createBurst(item.x + 14, item.y + 14, "#0077b6");
       } else if (item.type === "magnet") {
-        player.magnetTimer = 360; // ~6 seconds
+        player.magnetTimer = 360;
         playSound("powerup");
         createBurst(item.x + 14, item.y + 14, "#e63946");
       } else if (item.type === "ice") {
@@ -225,138 +351,149 @@ function update() {
     }
   }
 
-  // Update particles
-  for (let i = particles.length - 1; i >= 0; i--) {
-    let p = particles[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.alpha -= 0.04;
-    if (p.alpha <= 0) particles.splice(i, 1);
-  }
+for (let i = particles.length - 1; i >= 0; i--) {
+let p = particles[i];
+p.x += p.vx;
+p.y += p.vy;
+p.alpha -= 0.04;
+if (p.alpha <= 0) particles.splice(i, 1);
 }
-
+}
 function endGame() {
-  gameOver = true;
-  restartBtn.style.display = "inline-block";
-  if (score > 0) saveBox.style.display = "block";
+gameOver = true;
+stopBackgroundMusic();
+restartBtn.style.display = "inline-block";
+if (score > 0) saveBox.style.display = "block";
 }
-
+function drawThemeBackground() {
+const theme = AVATARS[selectedAvatar];
+const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+grad.addColorStop(0, theme.skyTop);
+grad.addColorStop(1, theme.skyBottom);
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+// Northern Lights effect for Polar Bear
+if (theme.aurora) {
+ctx.fillStyle = "rgba(52, 211, 153, 0.18)";
+ctx.beginPath();
+ctx.ellipse(200, 120, 180, 45, -0.15, 0, Math.PI * 2);
+ctx.fill();
+}
+// Ground Snow Bank
+ctx.fillStyle = theme.ground;
+ctx.fillRect(0, canvas.height - 26, canvas.width, 26);
+// Background Snowflakes
+ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+bgSnow.forEach((s) => {
+ctx.beginPath();
+ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+ctx.fill();
+});
+}
 function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  // Draw Avatar
-  const cx = player.x + player.size / 2;
-  const cy = player.y + player.size / 2;
-
-  ctx.font = "38px Arial";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(AVATARS[selectedAvatar].emoji, cx, cy);
-
-  // Shield Ring
-  if (player.hasShield) {
-    ctx.strokeStyle = "#0077b6";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // Magnet Aura
-  if (player.magnetTimer > 0) {
-    ctx.strokeStyle = "#e63946";
-    ctx.setLineDash([4, 4]);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 31, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  // Draw Items
-  ctx.font = "26px Arial";
-  items.forEach((item) => {
-    const ix = item.x + item.size / 2;
-    const iy = item.y + item.size / 2;
-    if (item.type === "coin") ctx.fillText("🪙", ix, iy);
-    else if (item.type === "shield") ctx.fillText("🛡️", ix, iy);
-    else if (item.type === "magnet") ctx.fillText("🧲", ix, iy);
-    else ctx.fillText("❄️", ix, iy);
-  });
-
-  // Draw Particles
-  particles.forEach((p) => {
-    ctx.globalAlpha = p.alpha;
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
-
-  if (gameOver) {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 32px Arial";
-    ctx.fillText("Game Over!", canvas.width / 2, canvas.height / 2);
-  }
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+drawThemeBackground();
+// Draw Avatar
+const cx = player.x + player.size / 2;
+const cy = player.y + player.size / 2;
+ctx.font = "38px Arial";
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+ctx.fillText(AVATARS[selectedAvatar].emoji, cx, cy);
+// Shield Ring
+if (player.hasShield) {
+ctx.strokeStyle = "#00b4d8";
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+ctx.stroke();
 }
-
+// Magnet Aura
+if (player.magnetTimer > 0) {
+ctx.strokeStyle = "#ef4444";
+ctx.setLineDash([4, 4]);
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.arc(cx, cy, 31, 0, Math.PI * 2);
+ctx.stroke();
+ctx.setLineDash([]);
+}
+// Draw Items
+ctx.font = "26px Arial";
+items.forEach((item) => {
+const ix = item.x + item.size / 2;
+const iy = item.y + item.size / 2;
+if (item.type === "coin") ctx.fillText("🪙", ix, iy);
+else if (item.type === "heart") ctx.fillText("❤️", ix, iy);
+else if (item.type === "shield") ctx.fillText("🛡️", ix, iy);
+else if (item.type === "magnet") ctx.fillText("🧲", ix, iy);
+else ctx.fillText("❄️", ix, iy);
+});
+// Draw Particles
+particles.forEach((p) => {
+ctx.globalAlpha = p.alpha;
+ctx.fillStyle = p.color;
+ctx.beginPath();
+ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+ctx.fill();
+});
+ctx.globalAlpha = 1;
+if (gameOver) {
+ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = "#ffffff";
+ctx.font = "bold 32px Arial";
+ctx.fillText("Game Over!", canvas.width / 2, canvas.height / 2);
+}
+}
 function loop() {
-  if (!gameOver) {
-    update();
-    draw();
-    requestAnimationFrame(loop);
-  }
+if (!gameOver) {
+update();
+draw();
+requestAnimationFrame(loop);
 }
-
+}
 // Save Score to Firebase
 saveBtn.addEventListener("click", async () => {
-  const name = playerNameInput.value.trim() || AVATARS[selectedAvatar].label;
-  saveBtn.disabled = true;
-  saveBtn.textContent = "Saving...";
-
-  await fetch(DB_URL, {
-    method: "POST",
-    body: JSON.stringify({
-      name: name,
-      avatar: AVATARS[selectedAvatar].emoji,
-      score: score
-    })
-  });
-
-  saveBtn.textContent = "Saved!";
-  loadLeaderboard();
+const name = playerNameInput.value.trim() || AVATARS[selectedAvatar].label;
+saveBtn.disabled = true;
+saveBtn.textContent = "Saving...";
+await fetch(DB_URL, {
+method: "POST",
+body: JSON.stringify({
+name: name,
+avatar: AVATARS[selectedAvatar].emoji,
+score: score
+})
 });
-
+saveBtn.textContent = "Saved!";
+loadLeaderboard();
+});
 // Load Leaderboard
 async function loadLeaderboard() {
-  try {
-    const res = await fetch(DB_URL);
-    const data = await res.json();
-    if (!data) {
-      highScoresList.innerHTML = "<li>No scores yet!</li>";
-      return;
-    }
-
-    const sorted = Object.values(data)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 5);
-
-    highScoresList.innerHTML = sorted
-      .map((entry, idx) => `<li>#${idx + 1} ${entry.avatar || "🐧"} <b>${entry.name}</b>: ${entry.score} pts</li>`)
-      .join("");
-  } catch (err) {
-    highScoresList.innerHTML = "<li>Could not load scores</li>";
-  }
+try {
+const res = await fetch(DB_URL);
+const data = await res.json();
+if (!data) {
+highScoresList.innerHTML = "No scores yet!";
+return;
 }
-
-  startBtn.addEventListener("click", init);
-  restartBtn.addEventListener("click", () => {
-  startOverlay.style.display = "flex";
-  restartBtn.style.display = "none";
-  saveBox.style.display = "none";
+const sorted = Object.values(data)
+.sort((a, b) => b.score - a.score)
+.slice(0, 5);
+highScoresList.innerHTML = sorted
+.map((entry, idx) => <li>#${idx + 1} ${entry.avatar || "🐧"} <b>${entry.name}</b>: ${entry.score} pts</li>)
+.join("");
+} catch (err) {
+highScoresList.innerHTML = "Could not load scores";
+}
+}
+startBtn.addEventListener("click", init);
+restartBtn.addEventListener("click", () => {
+startOverlay.style.display = "flex";
+restartBtn.style.display = "none";
+saveBox.style.display = "none";
 });
-
+initSnow();
+drawThemeBackground();
 loadLeaderboard();
